@@ -1,4 +1,4 @@
-import { ForbiddenError, NotFoundError, ValidationError, sql } from "@elements/app";
+import { ForbiddenError, NotFoundError, ValidationError, db } from "@elements/app";
 import { findVisitByToken } from "#app/shared/services/visits";
 import { scheduleChannel } from "#app/shared/services/schedule";
 import { localDate } from "#app/shared/practice";
@@ -26,11 +26,11 @@ export function emptyIntake(): IntakeForm {
 }
 
 export function loadIntake(appointmentId: string): IntakeForm | undefined {
-  return sql<IntakeForm>(`
+  return db.query<IntakeForm>`
     select insuranceProvider, insuranceMemberId, eyewear, eyewearNotes, symptoms, medications
       from intakes
      where appointmentId = ${appointmentId}
-  `).first();
+  `.first();
 }
 
 export function checkIntake(form: IntakeForm): Record<string, string[]> {
@@ -71,7 +71,7 @@ export function saveIntake(token: string, form: IntakeForm) {
     throw new ValidationError(errors);
   }
 
-  sql(`
+  db.query`
     insert into intakes (appointmentId, insuranceProvider, insuranceMemberId, eyewear, eyewearNotes, symptoms, medications)
          values (${visit.id}, ${form.insuranceProvider.trim()}, ${form.insuranceMemberId.trim()}, ${form.eyewear},
                  ${form.eyewearNotes.trim()}, ${form.symptoms.trim()}, ${form.medications.trim()})
@@ -82,7 +82,7 @@ export function saveIntake(token: string, form: IntakeForm) {
            eyewearNotes = excluded.eyewearNotes,
            symptoms = excluded.symptoms,
            medications = excluded.medications
-  `);
+  `;
 
   scheduleChannel.notify({ day: localDate(visit.startsAt) });
 }

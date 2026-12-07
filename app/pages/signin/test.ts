@@ -1,11 +1,11 @@
-import { test, assert, equal, sql, session, AuthError } from "@elements/app";
+import { test, assert, equal, session, AuthError, db } from "@elements/app";
 import { signin } from "#app/shared/services/auth";
 
 test("signin", () => {
   // Staff emails are unique and other test files insert staff too.
   function desk(): string {
     let email = `desk.${crypto.randomUUID().slice(0, 8)}@eyelark.test`;
-    sql(`insert into staff (name, email, passwordHash) values ('Desk', ${email}, crypt('secret-pass', genSalt('bf', 4)))`);
+    db.query`insert into staff (name, email, passwordHash) values ('Desk', ${email}, crypt('secret-pass', genSalt('bf', 4)))`;
 
     return email;
   }

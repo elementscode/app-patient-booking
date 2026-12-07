@@ -1,4 +1,4 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { seedAppointment, seedPatient, seedPractice, at, futureWeekday } from "#app/shared/fixtures";
 import { addDays, localDate } from "#app/shared/practice";
 import { SendRecallNoticesJob } from "./send-recall-notices";
@@ -13,9 +13,9 @@ test("recall notices", () => {
     new SendRecallNoticesJob({}).run();
     new SendRecallNoticesJob({}).run();
 
-    let sent = sql<{ id: string }>(`
+    let sent = db.query<{ id: string }>`
       select id from patients where id in (${due}, ${later}) and recallNoticeSentAt is not null
-    `).all();
+    `.all();
     equal(sent.map((p) => p.id), [due]);
   });
 
@@ -26,7 +26,7 @@ test("recall notices", () => {
 
     new SendRecallNoticesJob({}).run();
 
-    let row = sql<{ sentAt: Date | null }>(`select recallNoticeSentAt as sentAt from patients where id = ${patient}`).firstOrThrow();
+    let row = db.query<{ sentAt: Date | null }>`select recallNoticeSentAt as sentAt from patients where id = ${patient}`.firstOrThrow();
     equal(row.sentAt, null);
   });
 });
@@ -39,9 +39,9 @@ test("reminders", () => {
 
     new SendRemindersJob({}).run();
 
-    let reminded = sql<{ id: string }>(`
+    let reminded = db.query<{ id: string }>`
       select id from appointments where id in (${soon.id}, ${later.id}) and reminderSentAt is not null
-    `).all();
+    `.all();
     equal(reminded.map((a) => a.id), [soon.id]);
   });
 });

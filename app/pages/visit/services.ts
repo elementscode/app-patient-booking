@@ -1,4 +1,4 @@
-import { ForbiddenError, NotFoundError, sql, tx } from "@elements/app";
+import { ForbiddenError, NotFoundError, db } from "@elements/app";
 import { SendConfirmationJob } from "#app/jobs/send-confirmation";
 import { claimSlot, scheduleChannel } from "#app/shared/services/schedule";
 import { findVisitByToken } from "#app/shared/services/visits";
@@ -23,17 +23,17 @@ export function rescheduleVisit(token: string, startsAt: Date, doctorId: string)
   let visit = changeableVisit(token);
   let minutes = visitType(visit.type).minutes;
 
-  tx(() => {
+  db.tx(() => {
     let assigned = claimSlot(startsAt, visit.type, doctorId || null, visit.id);
 
-    sql(`
+    db.query`
       update appointments
          set startsAt = ${startsAt},
              endsAt = ${startsAt}::timestamptz + make_interval(mins => ${minutes}),
              doctorId = ${assigned},
              reminderSentAt = null
        where id = ${visit.id}
-    `);
+    `;
 
     new SendConfirmationJob({ appointmentId: visit.id, kind: "rescheduled" }).schedule();
   });
@@ -48,7 +48,7 @@ export function rescheduleVisit(token: string, startsAt: Date, doctorId: string)
 export function cancelVisit(token: string): VisitSummary {
   let visit = changeableVisit(token);
 
-  sql(`update appointments set status = 'cancelled', cancelledAt = now() where id = ${visit.id}`);
+  db.query`update appointments set status = 'cancelled', cancelledAt = now() where id = ${visit.id}`;
   scheduleChannel.notify({ day: localDate(visit.startsAt) });
 
   return findVisitByToken(token)!;

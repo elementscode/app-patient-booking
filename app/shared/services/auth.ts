@@ -1,4 +1,4 @@
-import { sql, session, AuthError, redirect } from "@elements/app";
+import { session, AuthError, redirect, db } from "@elements/app";
 
 export interface StaffLogin {
   name: string;
@@ -9,7 +9,7 @@ export interface StaffLogin {
 export const DEMO_PASSWORD = "eyelark-desk";
 
 export function listStaffLogins(): StaffLogin[] {
-  return sql<StaffLogin>(`select name, email from staff order by name`).all();
+  return db.query<StaffLogin>`select name, email from staff order by name`.all();
 }
 
 /** @rpc */
@@ -20,11 +20,11 @@ export function signin(email: string, password: string) {
     throw new AuthError("Enter your email and password.");
   }
 
-  let user = sql<{ id: string; name: string }>(`
+  let user = db.query<{ id: string; name: string }>`
     select id, name from staff
      where email = ${address}
        and passwordHash = crypt(${password}, passwordHash)
-  `).first();
+  `.first();
 
   if (!user) {
     throw new AuthError("That email and password do not match.");
@@ -45,7 +45,7 @@ export function signout() {
 export function requireStaff(): string {
   let userId = session.get("userId");
 
-  if (!userId || sql(`select 1 from staff where id = ${userId}`).empty()) {
+  if (!userId || db.query`select 1 from staff where id = ${userId}`.empty()) {
     throw new AuthError("Sign in to the front desk.");
   }
 
@@ -55,7 +55,7 @@ export function requireStaff(): string {
 export function requireStaffOrRedirect(): boolean {
   let userId = session.get("userId");
 
-  if (!userId || sql(`select 1 from staff where id = ${userId}`).empty()) {
+  if (!userId || db.query`select 1 from staff where id = ${userId}`.empty()) {
     redirect("/signin");
     return false;
   }

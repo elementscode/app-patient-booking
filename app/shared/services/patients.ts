@@ -1,4 +1,4 @@
-import { sql } from "@elements/app";
+import { db } from "@elements/app";
 import { localDate } from "#app/shared/practice";
 
 export const RECALL_WINDOW_DAYS = 30;
@@ -35,7 +35,7 @@ export function findPatients(query: string, filter: "all" | "recall"): PatientRo
   let pattern = `%${query.trim()}%`;
   let today = localDate();
 
-  return sql<PatientRow>(`
+  return db.query<PatientRow>`
     select p.id, p.firstName, p.lastName, p.email, p.phone,
            p.recallDate::text as recallDate,
            (select max(a.startsAt) from appointments a
@@ -47,5 +47,5 @@ export function findPatients(query: string, filter: "all" | "recall"): PatientRo
        and (${filter} = 'all' or p.recallDate <= ${today}::date + ${RECALL_WINDOW_DAYS}::int)
      order by case when ${filter} = 'recall' then p.recallDate end, p.lastName, p.firstName
      limit 200
-  `).all();
+  `.all();
 }

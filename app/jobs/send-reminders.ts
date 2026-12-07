@@ -1,4 +1,4 @@
-import { Job, email, sql } from "@elements/app";
+import { Job, email, db } from "@elements/app";
 import ReminderEmail from "#app/emails/reminder";
 import { findVisitById } from "#app/shared/services/visits";
 import { PRACTICE, formatTime } from "#app/shared/practice";
@@ -10,22 +10,22 @@ import { PRACTICE, formatTime } from "#app/shared/practice";
  */
 export class SendRemindersJob extends Job {
   run() {
-    let due = sql<{ id: string }>(`
+    let due = db.query<{ id: string }>`
       select id
         from appointments
        where status = 'booked'
          and reminderSentAt is null
          and startsAt between now() and now() + interval '24 hours'
        order by startsAt
-    `).all();
+    `.all();
 
     for (let row of due) {
-      let claimed = sql(`
+      let claimed = db.query`
         update appointments
            set reminderSentAt = now()
          where id = ${row.id} and reminderSentAt is null
         returning id
-      `).all();
+      `.all();
 
       let visit = findVisitById(row.id);
       if (claimed.length === 0 || !visit) {

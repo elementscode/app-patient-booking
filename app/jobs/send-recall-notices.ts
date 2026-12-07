@@ -1,4 +1,4 @@
-import { Job, email, sql } from "@elements/app";
+import { Job, email, db } from "@elements/app";
 import RecallEmail from "#app/emails/recall";
 import { PRACTICE, localDate } from "#app/shared/practice";
 
@@ -19,7 +19,7 @@ export class SendRecallNoticesJob extends Job {
   run() {
     let today = localDate();
 
-    let due = sql<RecallPatient>(`
+    let due = db.query<RecallPatient>`
       select p.id, p.firstName, p.email, p.recallDate::text as recallDate
         from patients p
        where p.recallDate <= ${today}::date + ${RECALL_LEAD_DAYS}::int
@@ -32,10 +32,10 @@ export class SendRecallNoticesJob extends Job {
                   and a.startsAt > now()
              )
        order by p.recallDate
-    `).all();
+    `.all();
 
     for (let patient of due) {
-      sql(`update patients set recallNoticeSentAt = now() where id = ${patient.id}`);
+      db.query`update patients set recallNoticeSentAt = now() where id = ${patient.id}`;
 
       email({
         to: patient.email,

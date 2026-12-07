@@ -1,4 +1,4 @@
-import { Channel, sql, tx, ValidationError } from "@elements/app";
+import { Channel, ValidationError, db } from "@elements/app";
 import { SendConfirmationJob } from "#app/jobs/send-confirmation";
 import {
   AppointmentType,
@@ -20,11 +20,11 @@ export const scheduleChannel = new Channel<{ day: string }>("schedule");
 export const BOOKING_WINDOW_DAYS = 45;
 
 export function loadDoctors(): Doctor[] {
-  return sql<Doctor>(`
+  return db.query<Doctor>`
     select id, name, credentials, bio
       from doctors
      order by position
-  `).all();
+  `.all();
 }
 
 export function isValidDate(date: string): boolean {
@@ -51,7 +51,7 @@ export function findOpenSlots(
   let minutes = visitType(type).minutes;
   let tz = PRACTICE.timeZone;
 
-  return sql<Slot>(`
+  return db.query<Slot>`
     with candidates as (
       select (local at time zone ${tz}) as startsAt,
              ((local + make_interval(mins => ${minutes})) at time zone ${tz}) as endsAt,
@@ -78,7 +78,7 @@ export function findOpenSlots(
            )
      group by c.startsAt
      order by c.startsAt
-  `).all();
+  `.all();
 }
 
 /** @rpc */
@@ -99,7 +99,7 @@ export function claimSlot(
 ): string {
   let day = localDate(startsAt);
 
-  sql(`select id from doctors order by id for update`);
+  db.query`select id from doctors order by id for update`;
 
   let slot = findOpenSlots(day, type, doctorId, ignoreAppointmentId)
     .find((s) => s.startsAt.getTime() === startsAt.getTime());
@@ -162,10 +162,10 @@ export function bookAppointment(form: BookingForm): string {
   let minutes = visitType(form.type).minutes;
   let address = form.email.trim().toLowerCase();
 
-  let token = tx(() => {
+  let token = db.tx(() => {
     let doctorId = claimSlot(startsAt, form.type, form.doctorId || null);
 
-    let patient = sql<{ id: string }>(`
+    let patient = db.query<{ id: string }>`
       insert into patients (firstName, lastName, email, phone, birthDate)
            values (${form.firstName.trim()}, ${form.lastName.trim()}, ${address}, ${form.phone.trim()}, ${form.birthDate || null}::date)
       on conflict (email) do update
@@ -174,13 +174,13 @@ export function bookAppointment(form: BookingForm): string {
              phone = excluded.phone,
              birthDate = coalesce(excluded.birthDate, patients.birthDate)
       returning id
-    `).firstOrThrow("patient upsert returned no row");
+    `.firstOrThrow("patient upsert returned no row");
 
-    let appointment = sql<{ id: string; token: string }>(`
+    let appointment = db.query<{ id: string; token: string }>`
       insert into appointments (patientId, doctorId, type, startsAt, endsAt)
            values (${patient.id}, ${doctorId}, ${form.type}, ${startsAt}, ${startsAt}::timestamptz + make_interval(mins => ${minutes}))
       returning id, token
-    `).firstOrThrow("appointment insert returned no row");
+    `.firstOrThrow("appointment insert returned no row");
 
     new SendConfirmationJob({ appointmentId: appointment.id, kind: "booked" }).schedule();
 

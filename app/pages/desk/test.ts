@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, AuthError, ValidationError } from "@elements/app";
+import { test, assert, equal, AuthError, ValidationError, db } from "@elements/app";
 import { at, futureWeekday, seedAppointment, seedPatient, seedPractice, signInStaff } from "#app/shared/fixtures";
 import { DeskAppointment, DeskDay, checkIn, completeVisit, loadDay, undoCheckIn } from "./services";
 
@@ -31,7 +31,7 @@ test("desk", () => {
     let date = futureWeekday();
     let patient = seedPatient();
     let visit = seedAppointment(patient, practice.okafor, at(date, "13:00"), "fitting");
-    sql(`insert into intakes (appointmentId, insuranceProvider, symptoms, medications) values (${visit.id}, 'Cascade Vision Plan', 'None', 'None')`);
+    db.query`insert into intakes (appointmentId, insuranceProvider, symptoms, medications) values (${visit.id}, 'Cascade Vision Plan', 'None', 'None')`;
     let other = seedAppointment(seedPatient("other@example.com"), practice.raman, at(date, "09:00"));
 
     let day = loadDay(date);
@@ -61,10 +61,10 @@ test("desk", () => {
     equal(visitIn(day, visit.id).status, "completed");
 
     // A year out by the calendar's rules, so a Feb 29 visit day still matches.
-    let row = sql<{ recallDate: string; expected: string }>(`
+    let row = db.query<{ recallDate: string; expected: string }>`
       select recallDate::text as recallDate, (${date}::date + interval '1 year')::date::text as expected
         from patients where id = ${patient}
-    `).firstOrThrow();
+    `.firstOrThrow();
     equal(row.recallDate, row.expected);
   });
 
@@ -76,7 +76,7 @@ test("desk", () => {
 
     completeVisit(visit.id);
 
-    let row = sql<{ recallDate: string }>(`select recallDate::text as recallDate from patients where id = ${patient}`).firstOrThrow();
+    let row = db.query<{ recallDate: string }>`select recallDate::text as recallDate from patients where id = ${patient}`.firstOrThrow();
     equal(row.recallDate, "2027-03-01");
   });
 

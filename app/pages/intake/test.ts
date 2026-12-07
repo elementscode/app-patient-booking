@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, ValidationError } from "@elements/app";
+import { test, assert, equal, ValidationError, db } from "@elements/app";
 import { at, futureWeekday, seedAppointment, seedPatient, seedPractice } from "#app/shared/fixtures";
 import { emptyIntake, loadIntake, saveIntake } from "./services";
 
@@ -11,7 +11,7 @@ test("intake", () => {
     saveIntake(visit.token, form);
     saveIntake(visit.token, { ...form, eyewear: "both" });
 
-    let count = sql<{ n: number }>(`select count(*)::int as n from intakes where appointmentId = ${visit.id}`).firstOrThrow();
+    let count = db.query<{ n: number }>`select count(*)::int as n from intakes where appointmentId = ${visit.id}`.firstOrThrow();
     equal(count.n, 1);
     equal(loadIntake(visit.id)?.eyewear, "both");
   });

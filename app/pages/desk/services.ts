@@ -1,4 +1,4 @@
-import { NotFoundError, ValidationError, sql, tx } from "@elements/app";
+import { NotFoundError, ValidationError, db } from "@elements/app";
 import { requireStaff } from "#app/shared/services/auth";
 import { isValidDate, loadDoctors, scheduleChannel } from "#app/shared/services/schedule";
 import { AppointmentStatus, AppointmentType, Doctor, PRACTICE, localDate } from "#app/shared/practice";
@@ -28,7 +28,7 @@ export interface DeskDay {
 export function readDay(date: string): DeskDay {
   let tz = PRACTICE.timeZone;
 
-  let appointments = sql<DeskAppointment>(`
+  let appointments = db.query<DeskAppointment>`
     select a.id, a.doctorId, a.patientId, a.type, a.status, a.startsAt, a.endsAt,
            a.checkedInAt, a.completedAt,
            p.firstName || ' ' || p.lastName as patientName,
@@ -44,7 +44,7 @@ export function readDay(date: string): DeskDay {
       join patients p on p.id = a.patientId
      where (a.startsAt at time zone ${tz})::date = ${date}::date
      order by a.startsAt, a.createdAt
-  `).all();
+  `.all();
 
   return { date, doctors: loadDoctors(), appointments };
 }
@@ -64,9 +64,9 @@ export function loadDay(date: string): DeskDay {
 function lockVisit(id: string, from: AppointmentStatus[]): string {
   requireStaff();
 
-  let row = sql<{ startsAt: Date; status: AppointmentStatus }>(`
+  let row = db.query<{ startsAt: Date; status: AppointmentStatus }>`
     select startsAt, status from appointments where id = ${id} for update
-  `).first();
+  `.first();
 
   if (!row) {
     throw new NotFoundError("That appointment no longer exists.");
@@ -87,9 +87,9 @@ function announce(day: string): DeskDay {
 
 /** @rpc */
 export function checkIn(id: string): DeskDay {
-  let day = tx(() => {
+  let day = db.tx(() => {
     let day = lockVisit(id, ["booked"]);
-    sql(`update appointments set status = 'checkedIn', checkedInAt = now() where id = ${id}`);
+    db.query`update appointments set status = 'checkedIn', checkedInAt = now() where id = ${id}`;
 
     return day;
   });
@@ -104,25 +104,25 @@ export function checkIn(id: string): DeskDay {
  * @rpc
  */
 export function completeVisit(id: string): DeskDay {
-  let day = tx(() => {
+  let day = db.tx(() => {
     let day = lockVisit(id, ["checkedIn", "booked"]);
 
-    let visit = sql<{ patientId: string; type: AppointmentType }>(`
+    let visit = db.query<{ patientId: string; type: AppointmentType }>`
       update appointments
          set status = 'completed',
              completedAt = now(),
              checkedInAt = coalesce(checkedInAt, now())
        where id = ${id}
       returning patientId, type
-    `).firstOrThrow("appointment update returned no row");
+    `.firstOrThrow("appointment update returned no row");
 
     if (visit.type === "exam") {
-      sql(`
+      db.query`
         update patients
            set recallDate = (${day}::date + interval '1 year')::date,
                recallNoticeSentAt = null
          where id = ${visit.patientId}
-      `);
+      `;
     }
 
     return day;
@@ -133,9 +133,9 @@ export function completeVisit(id: string): DeskDay {
 
 /** @rpc */
 export function undoCheckIn(id: string): DeskDay {
-  let day = tx(() => {
+  let day = db.tx(() => {
     let day = lockVisit(id, ["checkedIn"]);
-    sql(`update appointments set status = 'booked', checkedInAt = null where id = ${id}`);
+    db.query`update appointments set status = 'booked', checkedInAt = null where id = ${id}`;
 
     return day;
   });

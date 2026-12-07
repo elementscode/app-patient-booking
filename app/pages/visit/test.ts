@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, ForbiddenError } from "@elements/app";
+import { test, assert, equal, ForbiddenError, db } from "@elements/app";
 import { at, futureWeekday, seedAppointment, seedPatient, seedPractice } from "#app/shared/fixtures";
 import { findOpenSlots } from "#app/shared/services/schedule";
 import { formatTime } from "#app/shared/practice";
@@ -9,19 +9,19 @@ test("visit", () => {
     let practice = seedPractice();
     let date = futureWeekday();
     let visit = seedAppointment(seedPatient(), practice.okafor, at(date, "09:00"));
-    sql(`update appointments set reminderSentAt = now() where id = ${visit.id}`);
+    db.query`update appointments set reminderSentAt = now() where id = ${visit.id}`;
 
     let moved = rescheduleVisit(visit.token, at(date, "14:00"), practice.okafor);
 
     equal(formatTime(moved.startsAt), "2:00 PM");
     equal(moved.doctorId, practice.okafor);
-    let row = sql<{ reminderSentAt: Date | null }>(`select reminderSentAt from appointments where id = ${visit.id}`).firstOrThrow();
+    let row = db.query<{ reminderSentAt: Date | null }>`select reminderSentAt from appointments where id = ${visit.id}`.firstOrThrow();
     equal(row.reminderSentAt, null);
 
-    let jobs = sql(`
+    let jobs = db.query`
       select 1 from elements.jobs
        where path like '%SendConfirmationJob' and fields->>'kind' = 'rescheduled' and fields->>'appointmentId' = ${visit.id}
-    `).all();
+    `.all();
     equal(jobs.length, 1);
   });
 

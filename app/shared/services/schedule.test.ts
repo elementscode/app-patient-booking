@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, ValidationError } from "@elements/app";
+import { test, assert, equal, ValidationError, db } from "@elements/app";
 import { at, futureWeekday, seedAppointment, seedPatient, seedPractice } from "#app/shared/fixtures";
 import { addDays, formatTime } from "#app/shared/practice";
 import { BookingForm, bookAppointment, findOpenSlots } from "./schedule";
@@ -81,33 +81,33 @@ test("booking", () => {
 
     let token = bookAppointment(booking(startsAt));
 
-    let row = sql<{ id: string; email: string; doctorId: string; type: string; status: string }>(`
+    let row = db.query<{ id: string; email: string; doctorId: string; type: string; status: string }>`
       select a.id, p.email, a.doctorId, a.type, a.status
         from appointments a join patients p on p.id = a.patientId
        where a.token = ${token}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(row.email, "rosa@example.com");
     equal(row.doctorId, practice.raman, "first available takes the first doctor");
     equal(row.status, "booked");
 
-    let jobs = sql(`
+    let jobs = db.query`
       select 1 from elements.jobs
        where path like '%SendConfirmationJob' and state = 'pending' and fields->>'appointmentId' = ${row.id}
-    `).all();
+    `.all();
     equal(jobs.length, 1);
   });
 
   test("a returning patient is matched by email", () => {
     seedPractice();
     let existing = seedPatient("rosa@example.com");
-    let email = sql<{ email: string }>(`select email from patients where id = ${existing}`).firstOrThrow().email;
+    let email = db.query<{ email: string }>`select email from patients where id = ${existing}`.firstOrThrow().email;
 
     let token = bookAppointment(booking(at(futureWeekday(), "09:00"), { email: email.replace("rosa", "Rosa") }));
 
-    let count = sql<{ n: number }>(`select count(*)::int as n from patients where email = ${email}`).firstOrThrow();
+    let count = db.query<{ n: number }>`select count(*)::int as n from patients where email = ${email}`.firstOrThrow();
     equal(count.n, 1);
-    let visit = sql<{ patientId: string }>(`select patientId from appointments where token = ${token}`).firstOrThrow();
+    let visit = db.query<{ patientId: string }>`select patientId from appointments where token = ${token}`.firstOrThrow();
     equal(visit.patientId, existing);
   });
 
@@ -118,7 +118,7 @@ test("booking", () => {
     bookAppointment(booking(startsAt, { email: "one@example.com" }));
     let token = bookAppointment(booking(startsAt, { email: "two@example.com" }));
 
-    let row = sql<{ doctorId: string }>(`select doctorId from appointments where token = ${token}`).firstOrThrow();
+    let row = db.query<{ doctorId: string }>`select doctorId from appointments where token = ${token}`.firstOrThrow();
     equal(row.doctorId, practice.okafor);
   });
 
