@@ -1,12 +1,10 @@
 ![Online booking with intake forms, built by Claude Code on Elements: the front desk day view with a column per doctor, each visit's type and intake status, checked-in patients and a visit that just checked in lighting up live.](https://elements.dev/demos/01a0f40e-45c9-7cc2-b95c-ac555590e835/poster?v=bdd36b00c772)
 
-# Online booking with intake forms, built by Claude Code on Elements
+# Build your own patient booking system
 
-> Eyelark is a full-stack app built with Claude Code on Elements.
+This repo is a finished patient booking system, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Patients book eye exams online by visit type and doctor and fill in intake forms; the front desk gets a live day view, check-in, patient records and yearly recall emails.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f40e-45c9-7cc2-b95c-ac555590e835) has the prompt that built this app.
+Patients book eye exams online by visit type and doctor and fill in intake forms; the front desk gets a live day view, check-in, patient records and yearly recall emails. The [demo page](https://elements.dev/demos/01a0f40e-45c9-7cc2-b95c-ac555590e835) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
