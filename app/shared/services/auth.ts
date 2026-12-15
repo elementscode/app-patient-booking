@@ -6,7 +6,7 @@ export interface StaffLogin {
 }
 
 /** The seeded front desk accounts, shown on the sign-in page in development. */
-export const DEMO_PASSWORD = "eyelark-desk";
+export const DEMO_PASSWORD = "demo-desk";
 
 export function listStaffLogins(): StaffLogin[] {
   return db.query<StaffLogin>`select name, email from staff order by name`.all();

@@ -25,7 +25,7 @@ export function seedPractice(): Practice {
   // email is unique and test files run at once, so it gets a random suffix.
   let staff = db.query<{ id: string }>`
     insert into staff (name, email, passwordHash)
-         values ('Test Desk', ${`desk.${crypto.randomUUID().slice(0, 8)}@eyelark.test`}, crypt('secret-pass', genSalt('bf', 4)))
+         values ('Test Desk', ${`desk.${crypto.randomUUID().slice(0, 8)}@example.com`}, crypt('secret-pass', genSalt('bf', 4)))
     returning id
   `.firstOrThrow();
 

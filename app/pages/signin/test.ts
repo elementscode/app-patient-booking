@@ -4,7 +4,7 @@ import { signin } from "#app/shared/services/auth";
 test("signin", () => {
   // Staff emails are unique and other test files insert staff too.
   function desk(): string {
-    let email = `desk.${crypto.randomUUID().slice(0, 8)}@eyelark.test`;
+    let email = `desk.${crypto.randomUUID().slice(0, 8)}@example.com`;
     db.query`insert into staff (name, email, passwordHash) values ('Desk', ${email}, crypt('secret-pass', genSalt('bf', 4)))`;
 
     return email;
@@ -13,7 +13,7 @@ test("signin", () => {
   test("a staff member signs in by email and password", () => {
     let email = desk();
 
-    signin(` ${email.replace("desk", "Desk").replace("eyelark", "Eyelark")} `, "secret-pass");
+    signin(` ${email.replace("desk", "Desk").replace("example", "Example")} `, "secret-pass");
 
     equal(session.get("userName"), "Desk");
   });

@@ -6,8 +6,8 @@ insert into doctors (name, credentials, bio, position) values
   ('Dr. Samuel Okafor', 'OD', 'Contact lens specialist, including scleral and ortho-k.', 2);
 
 insert into staff (name, email, passwordHash) values
-  ('Maria Delgado', 'maria@eyelark.test', crypt('eyelark-desk', genSalt('bf', 12))),
-  ('Jordan Kim', 'jordan@eyelark.test', crypt('eyelark-desk', genSalt('bf', 12)));
+  ('Maria Delgado', 'maria@example.com', crypt('demo-desk', genSalt('bf', 12))),
+  ('Jordan Kim', 'jordan@example.com', crypt('demo-desk', genSalt('bf', 12)));
 
 select setseed(0.42);
 

@@ -4,7 +4,7 @@
  */
 
 export const PRACTICE = {
-  name: "Patient Booking",
+  name: "Alberta Eye Care",
   phone: "(503) 555-0142",
   address: "2210 NE Alberta St, Portland, OR",
   timeZone: "America/Los_Angeles",
