@@ -1,0 +1,86 @@
+{
+  "app": "eyelark",
+  "slug": "patient-booking",
+  "name": "Patient Booking",
+  "kind": "patient booking app",
+  "lede": "An open source patient booking app for an eye care practice, with online booking, visit emails, a front desk day view and patient records. You customize the patient booking app with your AI agent as your practice's needs change.",
+  "features": [
+    {
+      "title": "Online booking",
+      "text": "A patient picks a visit type, a doctor or the first available, then a day and a time. No account is needed."
+    },
+    {
+      "title": "Visit page",
+      "text": "Each booking has its own link. The patient reschedules or cancels a visit that has not started from the visit page."
+    },
+    {
+      "title": "Intake form",
+      "text": "The patient fills in insurance, current eyewear, symptoms and medications before the visit. The front desk sees whether the intake is in."
+    },
+    {
+      "title": "Front desk day view",
+      "text": "Staff see each doctor's visits for a day and check patients in or mark visits complete. A booking made by a patient appears on the open day view."
+    },
+    {
+      "title": "Patient records",
+      "text": "Staff search patients by name, email or phone and open a record with contact details, upcoming visits and past visits."
+    },
+    {
+      "title": "Reminder and recall emails",
+      "text": "A patient gets a confirmation after booking and a reminder within a day of the visit. A patient due for a yearly exam gets a recall email."
+    }
+  ],
+  "shots": [
+    {
+      "key": "day-view",
+      "label": "Day view",
+      "text": "One day at the front desk, with each doctor's visits, the visit type and whether the intake form is in."
+    },
+    {
+      "key": "book",
+      "label": "Booking",
+      "text": "The page a patient uses to choose a visit type, a doctor and a time."
+    },
+    {
+      "key": "patients",
+      "label": "Patients",
+      "text": "Every patient with contact details, last visit, next visit and recall date. The recall due tab lists patients to contact."
+    },
+    {
+      "key": "patient",
+      "label": "Patient record",
+      "text": "One patient with contact details, upcoming and past visits and the next recall date."
+    }
+  ],
+  "requests": [
+    "Send patients a text message reminder the day before a visit, as well as the email.",
+    "Add a waitlist, so a patient is offered an earlier time when another patient cancels.",
+    "Let a patient book a visit for a family member under the same email address."
+  ],
+  "parts": [
+    {
+      "title": "Sign-in and sessions",
+      "text": "Front desk staff sign in with an email and password to open the day view and patient records."
+    },
+    {
+      "title": "Channels",
+      "text": "A booking, a cancellation, a check-in or an intake form tells every open day view to refresh."
+    },
+    {
+      "title": "Jobs and cron",
+      "text": "A job runs every 15 minutes to send visit reminders, and a job runs each morning at 7am to send recall notices."
+    },
+    {
+      "title": "Email",
+      "text": "The confirmation, reminder and recall emails sent to patients."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly to book, reschedule, cancel, check in and search patients."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables and the sample doctors, staff, patients and visits, and the build applies each file."
+    }
+  ]
+}

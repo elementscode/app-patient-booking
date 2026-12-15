@@ -12,12 +12,11 @@ function onSignout() {
   <header class="site-header">
     <div class={["page-shell row site-header-inner", area === "desk" && "is-wide"]}>
       <a class="site-brand row" href={area === "desk" ? "/desk" : "/"}>
-        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
-          <path d="M2 16c3.6-6.4 8.4-9.6 14-9.6S26.4 9.6 30 16c-3.6 6.4-8.4 9.6-14 9.6S5.6 22.4 2 16Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-          <circle cx="16" cy="16" r="5.2" fill="currentColor"/>
-          <circle cx="18" cy="14" r="1.6" fill="var(--bg)"/>
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+          <rect width="24" height="24" rx="4.5" fill="currentColor"/>
+          <path d="M9.5 6.6 L15.1 12 L9.5 17.4" stroke="#fff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
         </svg>
-        <span>Eyelark</span>
+        <span>Patient Booking</span>
         <span class="site-brand-tag" e:if={area === "desk"}>Front desk</span>
       </a>
 

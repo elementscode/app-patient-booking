@@ -1,0 +1,21 @@
+{
+  "base": "http://localhost:4117",
+  "out": "/Users/cmather/elements/projects/demos/_shots/patient-booking",
+  "debugPort": 9417,
+  "steps": [
+    { "goto": "/signin" },
+    { "type": "input[name=email]", "text": "maria@eyelark.test" },
+    { "type": "input[name=password]", "text": "eyelark-desk" },
+    { "click": "button[type=submit]" },
+    { "wait": 1500 },
+    { "goto": "/desk?date=2026-12-15", "settle": 2500 },
+    { "shot": "day-view" },
+    { "goto": "/book", "settle": 2000 },
+    { "shot": "book" },
+    { "goto": "/desk/patients", "settle": 2000 },
+    { "shot": "patients" },
+    { "eval": "document.querySelector('a[href^=\"/desk/patients/\"]').click()" },
+    { "wait": 2500 },
+    { "shot": "patient" }
+  ]
+}
